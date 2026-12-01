@@ -29,6 +29,7 @@ Docker runs in LXC 103 on Proxmox, hosting all containerized applications includ
 - **Radarr** — Movie management
 - **Sonarr** — TV show management
 - **Lidarr** — Music management
+- **Chaptarr** — Ebook and audiobook management (Readarr fork, beta)
 - **Prowlarr** — Indexer management
 - **Bazarr** — Subtitle management
 - **FlareSolverr** — Solves Cloudflare challenges for Prowlarr

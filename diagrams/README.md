@@ -144,6 +144,7 @@ flowchart TB
             radarr["Radarr :7878"]
             sonarr["Sonarr :8989"]
             lidarr["Lidarr :8686"]
+            chaptarr["Chaptarr :8789"]
             prowlarr["Prowlarr :9696"]
             bazarr["Bazarr :6767"]
             flare["FlareSolverr :8191"]
@@ -162,7 +163,7 @@ flowchart TB
     trailarr -- "API via gluetun" --> radarr & sonarr
     trailarr -- "-trailer.mkv" --> data
     traefik -- "labels on gluetun" --> gluetun
-    prowlarr --> radarr & sonarr & lidarr
+    prowlarr --> radarr & sonarr & lidarr & chaptarr
     prowlarr -. "Cloudflare challenges" .-> flare
     radarr & sonarr & lidarr --> qbt
     gluetun -. "only egress path" .-> vpnout(("VPN exit"))

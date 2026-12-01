@@ -12,6 +12,7 @@ The media stack consists of the ARR suite for automated media management, qBitto
 | Radarr       | Movie management                | 7878 | via Gluetun |
 | Sonarr       | TV show management              | 8989 | via Gluetun |
 | Lidarr       | Music management                | 8686 | via Gluetun |
+| Chaptarr     | Ebook + audiobook management (beta) | 8789 | via Gluetun |
 | Prowlarr     | Indexer management              | 9696 | via Gluetun |
 | Bazarr       | Subtitle management             | 6767 | via Gluetun |
 | FlareSolverr | Cloudflare challenge solver for Prowlarr | 8191 | via Gluetun |
@@ -31,23 +32,27 @@ The media stack consists of the ARR suite for automated media management, qBitto
 
 ## Storage Layout
 
-Media and downloads live on **one** TrueNAS dataset (`datastore/data`, 1M recordsize), so imports never cross a filesystem. Lidarr imports as instant hardlinks. Radarr and Sonarr have hardlinks **turned off** (since November 2026) and import a separate copy, so library files can be edited in place, e.g. to rename subtitle tracks, without touching the data qBittorrent is still seeding. That costs double space until a torrent stops seeding and is removed:
+Media and downloads live on **one** TrueNAS dataset (`datastore/data`, 1M recordsize), so imports never cross a filesystem. Lidarr and Chaptarr import as instant hardlinks. Radarr and Sonarr have hardlinks **turned off** (since November 2026) and import a separate copy, so library files can be edited in place, e.g. to rename subtitle tracks, without touching the data qBittorrent is still seeding. That costs double space until a torrent stops seeding and is removed:
 
 ```
 /data
 ├── torrents/          # qBittorrent downloads, one folder per category
 │   ├── movies/        #   category radarr
 │   ├── tv/            #   category tv-sonarr
-│   └── music/         #   category lidarr
+│   ├── music/         #   category lidarr
+│   └── books/         #   for Chaptarr
 └── media/             # Libraries the *arr apps import into
     ├── movies/
     ├── tv/
-    └── music/
+    ├── music/
+    └── books/
+        ├── ebooks/
+        └── audiobooks/
 ```
 
 | Container | Mount |
 |---|---|
-| Radarr, Sonarr, Lidarr, Bazarr, qBittorrent | `/data:/data` (same path everywhere, so imports stay on one filesystem) |
+| Radarr, Sonarr, Lidarr, Chaptarr, Bazarr, qBittorrent | `/data:/data` (same path everywhere, so imports stay on one filesystem) |
 | Jellyfin | `/data/media:/data/media:ro` (read-only) |
 | Trailarr | `/data/media:/data/media` (read-write: saves `<Title>-trailer.mkv` next to each movie/show, which Jellyfin picks up as a local trailer) |
 | All apps | `/config` on the LXC's local disk (SQLite databases are kept off NFS) |
@@ -103,6 +108,10 @@ NordVPN offers no port forwarding, so public swarms are slower than on an open c
 | Internet Archive | Public-domain content | 25 | |
 
 Left out on purpose: YTS (heavily compressed encodes and no custom formats to filter them), LimeTorrents / Torrent Downloads / Uindex (mostly duplicates of Knaben, more fakes). Prowlarr syncs everything to Radarr, Sonarr and Lidarr (full sync); a lower priority number wins ties.
+
+Chaptarr is connected as a **Readarr** application (full sync, categories 3030 Audiobook, 7020 EBook, 7030 Comics and 7050 Other), which limits it to 1337x, Knaben and The Pirate Bay. 7030 and 7050 are there for manga (Knaben files most of it under 7050). Nyaa.si isn't used for manga: its Prowlarr entry is limited to English-translated anime, and Chaptarr's built-in Nyaa indexer can't search. Chaptarr can't import CBZ/CBR yet ([#324](https://github.com/Chaptarr/chaptarr/issues/324)), only EPUB, MOBI, AZW3 and PDF, so most manga releases won't import. Chaptarr 0.9.1000 rejects The Pirate Bay because its check uses a blank search, which returns nothing in those categories ([#131](https://github.com/Chaptarr/chaptarr/issues/131)); keyword searches work. Workaround: `POST /api/v1/indexer` with all three `enable*` flags off, then `PUT /api/v1/indexer/{id}?forceSave=true` with them on, using the name `The Pirate Bay (Prowlarr)` and Prowlarr's URL for that indexer, so Prowlarr adopts it on the next sync. Repeat this if it is ever deleted. Changing its settings or the app's sync categories runs the same check again, which can pause the indexer for a minute even though Prowlarr's forced save then succeeds.
+
+Both Chaptarr root folders default to monitoring nothing (existing and new books), so adding an author doesn't download their whole catalog. Pick books one by one.
 
 ## Hardware Transcoding
 

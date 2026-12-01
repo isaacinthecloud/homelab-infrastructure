@@ -175,6 +175,13 @@
           url: http://gluetun:8686
           key: "{{HOMEPAGE_VAR_LIDARR_KEY}}"
 
+    - Chaptarr:
+        icon: chaptarr.svg
+        href: https://chaptarr.lab.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Ebooks & audiobooks
+        server: docker
+        container: chaptarr
+
     - Prowlarr:
         icon: prowlarr.svg
         href: https://prowlarr.lab.{{HOMEPAGE_VAR_DOMAIN}}

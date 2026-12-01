@@ -140,6 +140,12 @@ services:
       - "traefik.http.routers.lidarr.tls.certresolver=letsencrypt"
       - "traefik.http.routers.lidarr.service=lidarr"
       - "traefik.http.services.lidarr.loadbalancer.server.port=8686"
+      # Chaptarr
+      - "traefik.http.routers.chaptarr.rule=Host(`chaptarr.lab.${DOMAIN}`)"
+      - "traefik.http.routers.chaptarr.entrypoints=websecure"
+      - "traefik.http.routers.chaptarr.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.chaptarr.service=chaptarr"
+      - "traefik.http.services.chaptarr.loadbalancer.server.port=8789"
       # qBittorrent
       - "traefik.http.routers.qbittorrent.rule=Host(`qbt.lab.${DOMAIN}`)"
       - "traefik.http.routers.qbittorrent.entrypoints=websecure"
@@ -236,6 +242,26 @@ services:
       - TZ=${TZ}
     volumes:
       - /mnt/truenas/Config/lidarr:/config
+      - /data:/data
+    restart: unless-stopped
+    depends_on:
+      gluetun:
+        condition: service_healthy
+
+  # ===========================================
+  # CHAPTARR - Ebook + Audiobook Management (Readarr fork, beta)
+  # ===========================================
+  chaptarr:
+    image: chaptarr/chaptarr:0.9.1000
+    container_name: chaptarr
+    network_mode: "service:gluetun"
+    environment:
+      - PUID=3000
+      - PGID=3000
+      - UMASK=002
+      - TZ=${TZ}
+    volumes:
+      - /mnt/truenas/Config/chaptarr:/config
       - /data:/data
     restart: unless-stopped
     depends_on:
