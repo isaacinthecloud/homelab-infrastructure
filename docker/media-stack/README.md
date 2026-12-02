@@ -126,6 +126,10 @@ Text ebooks are the main use; audiobooks are rarely wanted, so the Ebooks root f
 2. Its Connect entry **Calibre (CWA)** (Custom Script, on import + upgrade) runs [`to-cwa.sh`](../chaptarr/to-cwa.sh) (live copy: Chaptarr's `/config/scripts/`), which hardlinks each ebook into `/data/media/books/cwa-ingest`.
 3. Calibre-Web-Automated converts it to **PDF** (target format in CWA settings), adds it to the Calibre library and deletes its ingest copy. "Keep originals" backups are off, because Chaptarr keeps the original and they would fill the container's local disk.
 
+Chaptarr passes the script's environment with **lowercase** names (`chaptarr_eventtype`, `chaptarr_addedbookpaths`, `chaptarr_book_id`), not the `Chaptarr_EventType` spelling its code uses (.NET `StringDictionary` lowercases keys). The script accepts both and logs every call to Chaptarr's `/config/logs/to-cwa.log`.
+
+**Books only sold as part of a collection:** Chaptarr searches with its own title for the entry, so a series collection named differently is never found. Grab the collection in Prowlarr (it sends to qBittorrent under category `prowlarr`), then use Chaptarr's Manual Import with mode **Copy** (hardlinks, keeps seeding) and map each EPUB to its book. Check the matches: in the Hyperion Cantos collection, Rise of Endymion was matched to Endymion.
+
 `NETWORK_SHARE_MODE=true` because the library is on NFS (polling instead of inotify, no WAL, no chown). This script is a workaround: Chaptarr 0.9.1000 copies imports into a "Calibre library" root folder without going through Calibre ([#205](https://github.com/Chaptarr/chaptarr/issues/205), fix in [#314](https://github.com/Chaptarr/chaptarr/pull/314)); switch to that once released. Until then CWA doesn't hear about deletes or replacements in Chaptarr; remove those books in CWA by hand.
 
 ## Hardware Transcoding
