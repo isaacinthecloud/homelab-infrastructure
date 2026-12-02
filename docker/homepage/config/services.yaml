@@ -181,6 +181,10 @@
         description: Ebooks & audiobooks
         server: docker
         container: chaptarr
+        widget:
+          type: readarr   # Chaptarr is a Readarr fork with the same v1 API
+          url: http://gluetun:8789
+          key: "{{HOMEPAGE_VAR_CHAPTARR_KEY}}"
 
     - Prowlarr:
         icon: prowlarr.svg

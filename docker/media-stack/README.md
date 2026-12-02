@@ -113,6 +113,8 @@ Chaptarr is connected as a **Readarr** application (full sync, categories 3030 A
 
 Both Chaptarr root folders default to monitoring nothing (existing and new books), so adding an author doesn't download their whole catalog. Pick books one by one.
 
+Both Chaptarr metadata profiles allow `eng,spa,unknown`: English and Spanish editions, and releases that name another language in their title are rejected. Releases with no language in the title still pass, so check manga by hand (Interactive Search).
+
 ## Hardware Transcoding
 
 The Proxmox host's Intel iGPU render node is passed into LXC 103 and then into Jellyfin (`/dev/dri`). Jellyfin uses Intel Quick Sync (QSV) for decode and HEVC encode with VPP tone mapping; an HEVC transcode uses ~20% of one CPU core.
