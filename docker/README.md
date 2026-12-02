@@ -38,6 +38,7 @@ Docker runs in LXC 103 on Proxmox, hosting all containerized applications includ
 ### Media Server
 - **Jellyfin** — Media streaming server for local household access, hardware transcoding via Intel Quick Sync
 - **Trailarr** — Downloads trailers for Radarr/Sonarr titles as local files for Jellyfin (not via VPN)
+- **Calibre-Web-Automated** — Ebook library and reader at `calibre.lab`; converts every book Chaptarr imports to PDF (not via VPN, see [media-stack](media-stack/README.md#ebooks-chaptarr--calibre))
 - **Seerr** — Request movies and shows with a Jellyfin login; approved requests go to Radarr/Sonarr (not via VPN)
 
 ### Photos

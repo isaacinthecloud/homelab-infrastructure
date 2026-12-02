@@ -22,6 +22,8 @@
 - name: docker.io/chaptarr/chaptarr:latest   # stable; version tags also include pre-releases, so alert when :latest moves
   watch_mode: tag
   notify_on: [update]
+- name: docker.io/crocodilestick/calibre-web-automated
+  include_tags: ['^v\d+\.\d+\.\d+$']
 - name: lscr.io/linuxserver/bazarr
   include_tags: ['^v\d+\.\d+\.\d+-ls\d+$']
 - name: lscr.io/linuxserver/qbittorrent:latest   # version tags don't sort; alert when :latest moves

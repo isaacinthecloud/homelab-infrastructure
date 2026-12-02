@@ -139,6 +139,7 @@ flowchart TB
         syncthing["Syncthing :8384<br/>sync :22000 tcp/quic<br/>/obsidian"]
         trailarr["Trailarr :7889<br/>trailers via YouTube"]
         seerr["Seerr :5055<br/>requests, Jellyfin login"]
+        cwa["Calibre-Web-Automated :8083<br/>ebooks → PDF"]
         subgraph vpn["Gluetun · NordVPN tunnel · kill switch"]
             gluetun["Gluetun<br/>health-checked"]
             radarr["Radarr :7878"]
@@ -158,6 +159,8 @@ flowchart TB
     traefik --> syncthing
     traefik --> trailarr
     traefik --> seerr
+    traefik --> cwa
+    chaptarr -. "to-cwa.sh hardlink" .-> cwa
     seerr -- "auth + library" --> jellyfin
     seerr -- "requests via gluetun" --> radarr & sonarr
     trailarr -- "API via gluetun" --> radarr & sonarr

@@ -8,7 +8,7 @@
 | ----- | ------------------------ |
 | Infrastructure | Proxmox (VMs/LXCs, CPU, RAM), TrueNAS (load, alerts, pool usage), Portainer (containers), Traefik (routers/services) |
 | Network | UniFi (WAN, clients), AdGuard Home (queries/blocked), Tailscale (subnet router status), Gluetun (container status + stats) |
-| Media | Jellyfin (library counts, now playing), Seerr (requests), Immich (photos/videos/storage), Trailarr (status) |
+| Media | Jellyfin (library counts, now playing), Seerr (requests), Immich (photos/videos/storage), Trailarr (status), Calibre (status) |
 | Downloads | Sonarr, Radarr, Lidarr, Chaptarr, Prowlarr, Bazarr, qBittorrent |
 | Home | Home Assistant, Syncthing |
 

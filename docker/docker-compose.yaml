@@ -359,6 +359,31 @@ services:
       - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"
 
   # ===========================================
+  # CALIBRE-WEB-AUTOMATED - Ebook library + reader; converts imports to PDF (not via VPN)
+  # ===========================================
+  calibre-web-automated:
+    image: crocodilestick/calibre-web-automated:v4.0.8
+    container_name: calibre-web-automated
+    networks:
+      - traefik-net
+    environment:
+      - PUID=3000
+      - PGID=3000
+      - TZ=${TZ}
+      - NETWORK_SHARE_MODE=true   # library is on NFS: polling watcher, no WAL, no chown
+    volumes:
+      - /mnt/truenas/Config/calibre-web-automated:/config   # local disk (app DB)
+      - /data/media/books/calibre:/calibre-library          # Calibre library (metadata.db + PDFs)
+      - /data/media/books/cwa-ingest:/cwa-book-ingest       # Chaptarr hardlinks imports here; CWA deletes after processing
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.calibre.rule=Host(`calibre.lab.${DOMAIN}`)"
+      - "traefik.http.routers.calibre.entrypoints=websecure"
+      - "traefik.http.routers.calibre.tls.certresolver=letsencrypt"
+      - "traefik.http.services.calibre.loadbalancer.server.port=8083"
+
+  # ===========================================
   # DIUN - weekly "new image tag" email (no auto-updates, no docker.sock)
   # ===========================================
   diun:

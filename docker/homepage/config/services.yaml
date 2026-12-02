@@ -134,6 +134,13 @@
           key: "{{HOMEPAGE_VAR_IMMICH_KEY}}"
           version: 2
 
+    - Calibre:
+        icon: calibre-web.svg
+        href: https://calibre.lab.{{HOMEPAGE_VAR_DOMAIN}}
+        description: Ebook library (PDF)
+        server: docker
+        container: calibre-web-automated
+
     - Trailarr:
         icon: trailarr.png
         href: https://trailarr.lab.{{HOMEPAGE_VAR_DOMAIN}}

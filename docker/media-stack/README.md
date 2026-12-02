@@ -19,6 +19,7 @@ The media stack consists of the ARR suite for automated media management, qBitto
 | qBittorrent  | Torrent client                  | 8080 | via Gluetun |
 | Jellyfin     | Media server                    | 8096 | traefik-net (no VPN) |
 | Trailarr     | Downloads trailers for Radarr/Sonarr titles | 7889 | traefik-net (no VPN) |
+| Calibre-Web-Automated | Ebook library + reader, converts imports to PDF | 8083 | traefik-net (no VPN) |
 | Seerr        | Media requests (Jellyfin login) → Radarr/Sonarr | 5055 | traefik-net (no VPN) |
 
 ## Network Architecture
@@ -46,8 +47,10 @@ Media and downloads live on **one** TrueNAS dataset (`datastore/data`, 1M record
     ├── tv/
     ├── music/
     └── books/
-        ├── ebooks/
-        └── audiobooks/
+        ├── ebooks/      # Chaptarr library (originals)
+        ├── audiobooks/
+        ├── cwa-ingest/  # hand-off to CWA, emptied after each import
+        └── calibre/     # Calibre library (metadata.db + PDFs), read via calibre.lab
 ```
 
 | Container | Mount |
@@ -114,6 +117,16 @@ Chaptarr is connected as a **Readarr** application (full sync, categories 3030 A
 Both Chaptarr root folders default to monitoring nothing (existing and new books), so adding an author doesn't download their whole catalog. Pick books one by one.
 
 Both Chaptarr metadata profiles allow `eng,spa,unknown`: English and Spanish editions, and releases that name another language in their title are rejected. Releases with no language in the title still pass, so check manga by hand (Interactive Search).
+
+## Ebooks (Chaptarr → Calibre)
+
+Text ebooks are the main use; audiobooks are rarely wanted, so the Ebooks root folder monitors new books by default and the Audiobooks one doesn't. The E-Book quality profile prefers **PDF**, then AZW3, EPUB, MOBI (no upgrades).
+
+1. Chaptarr imports into `/data/media/books/ebooks` (hardlink from `/data/torrents/books`).
+2. Its Connect entry **Calibre (CWA)** (Custom Script, on import + upgrade) runs [`to-cwa.sh`](../chaptarr/to-cwa.sh) (live copy: Chaptarr's `/config/scripts/`), which hardlinks each ebook into `/data/media/books/cwa-ingest`.
+3. Calibre-Web-Automated converts it to **PDF** (target format in CWA settings), adds it to the Calibre library and deletes its ingest copy. "Keep originals" backups are off, because Chaptarr keeps the original and they would fill the container's local disk.
+
+`NETWORK_SHARE_MODE=true` because the library is on NFS (polling instead of inotify, no WAL, no chown). This script is a workaround: Chaptarr 0.9.1000 copies imports into a "Calibre library" root folder without going through Calibre ([#205](https://github.com/Chaptarr/chaptarr/issues/205), fix in [#314](https://github.com/Chaptarr/chaptarr/pull/314)); switch to that once released. Until then CWA doesn't hear about deletes or replacements in Chaptarr; remove those books in CWA by hand.
 
 ## Hardware Transcoding
 
