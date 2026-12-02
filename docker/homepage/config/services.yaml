@@ -140,6 +140,11 @@
         description: Ebook library (PDF)
         server: docker
         container: calibre-web-automated
+        widget:
+          type: calibreweb
+          url: http://calibre-web-automated:8083
+          username: "{{HOMEPAGE_VAR_CALIBRE_USER}}"   # CWA user with no permissions (OPDS stats only)
+          password: "{{HOMEPAGE_VAR_CALIBRE_PASS}}"
 
     - Trailarr:
         icon: trailarr.png
