@@ -11,7 +11,7 @@ Docker runs in LXC 103 on Proxmox, hosting all containerized applications includ
 | LXC ID    | 103 (privileged — needed for NFS bind mounts and GPU access) |
 | vCPU      | 2 |
 | RAM       | 8 GB |
-| Storage   | 32 GB root disk (container configs live here) |
+| Storage   | 64 GB root disk (container configs live here; grown from 32 GB in Dec 2026 at 86% full) |
 | GPU       | Intel iGPU render node `/dev/dri/renderD128` passed through (Jellyfin + Immich Quick Sync, Immich OpenVINO ML) |
 | Mounts    | `/data` (media + downloads), `/obsidian` (vault), `/photos` (Immich library) — NFS from TrueNAS, mounted on the Proxmox host and bind-mounted in |
 | Network   | VLAN 21 (10.2.1.x/24), fixed DHCP reservation |
