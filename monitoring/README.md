@@ -37,6 +37,7 @@ Test messages arrived in the inbox (not junk) with SPF, DKIM and DMARC all passi
 | Proxmox | **Warning / Error** notifications (failed backup jobs, etc.) and forwarded root mail (cron output, severity `unknown`) | SMTP target `ses-homelab` + matcher; the built-in Gmail matcher is disabled |
 | Diun | New container image versions, weekly | [docker/diun](../docker/diun/README.md) |
 | Laptop backup | Desktop notification on failure | [backups](../backups/README.md) |
+| Desktop backup (Linux side) | Desktop notification on failure | [backups](../backups/README.md) |
 
 Successful backups and "updates available" notices are informational and deliberately not emailed.
 

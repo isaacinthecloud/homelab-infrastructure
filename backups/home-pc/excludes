@@ -1,0 +1,21 @@
+# Paths are as seen inside the temporary snapshots.
+/.pc-backup-snap/root/tmp
+/.pc-backup-snap/root/var/tmp
+/.pc-backup-snap/root/var/cache
+/.pc-backup-snap/root/var/lib/docker
+/.pc-backup-snap/root/swap
+/.pc-backup-snap/home/*/.cache
+/.pc-backup-snap/home/*/.local/share/Trash
+/.pc-backup-snap/home/*/.local/share/Steam
+/.pc-backup-snap/home/*/.local/share/mise/installs
+/.pc-backup-snap/home/*/.npm/_cacache
+/.pc-backup-snap/home/*/.cargo/registry
+/.pc-backup-snap/home/*/.rustup/toolchains
+/.pc-backup-snap/home/*/go/pkg/mod
+/.pc-backup-snap/home/*/.var/app/*/cache
+**/node_modules
+**/__pycache__
+# Home PC extras: game libraries are re-downloadable and huge.
+/.pc-backup-snap/home/*/.local/share/Steam/steamapps
+/.pc-backup-snap/home/*/.steam
+/.pc-backup-snap/home/*/Games

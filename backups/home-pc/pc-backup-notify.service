@@ -1,0 +1,7 @@
+# @USER@ and @UID@ are filled in by the installer (desktop user name and UID).
+[Unit]
+Description=Desktop notification when the home PC backup fails
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/runuser -u @USER@ -- env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/@UID@/bus /usr/bin/notify-send -u critical "Home PC backup failed" "See: journalctl -u pc-backup -n 50"

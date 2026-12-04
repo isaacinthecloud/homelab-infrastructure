@@ -109,7 +109,7 @@ flowchart TB
     pool --> isaac["isaac/ · personal files<br/>+ Obsidian/ vault"]
     pool --> mio["mio/ · household member"]
     pool --> zvol["NAS/nas · 2 TB zvol"]
-    pool --> bk["backups/<br/>proxmox/ · laptop/"]
+    pool --> bk["backups/<br/>proxmox/ · laptop/ · home-pc/"]
 
     data -- "NFS (Proxmox host only)" --> pveh["Proxmox host"]
     isaac -- "NFS: Obsidian/" --> pveh
@@ -119,10 +119,11 @@ flowchart TB
     mio -- "SMB" --> clients
     zvol -- "iSCSI" --> winpc["Windows PC"]
     bk -- "SFTP (restricted user)" --> laptop["Laptop restic"]
+    bk -- "SFTP (restricted user)" --> desk["Desktop restic<br/>(Linux side)"]
     pool -. "encrypted Cloud Sync" .-> s3[("AWS S3<br/>Deep Archive")]
 ```
 
-**Snapshot tasks:** `isaac` daily, `backups/laptop` daily, `NAS` weekly (recursive), all kept 4 weeks. Media (`data`) is not snapshotted.
+**Snapshot tasks:** `isaac` daily, `backups/laptop` and `backups/home-pc` daily, `NAS` weekly (recursive), all kept 4 weeks. Media (`data`) is not snapshotted.
 
 ---
 

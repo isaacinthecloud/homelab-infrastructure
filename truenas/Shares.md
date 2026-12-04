@@ -2,7 +2,7 @@
 
 ## Overview
 
-TrueNAS provides storage to the Proxmox host over NFS, to Windows and Linux clients over SMB, to one Windows PC as an iSCSI block device, and to a laptop backup job over SFTP.
+TrueNAS provides storage to the Proxmox host over NFS, to Windows and Linux clients over SMB, to one Windows PC as an iSCSI block device, and to the laptop and desktop backup jobs over SFTP.
 
 ## NFS Shares
 
@@ -63,9 +63,9 @@ The containers get bind mounts (`mp0: /mnt/pve/truenas-data,mp=/data`). The empt
 |---|---|---|
 | `nas` | zvol `datastore/NAS/nas` (2TB) | Windows PC network drive |
 
-## SFTP (Laptop Backups)
+## SFTP (Laptop and Desktop Backups)
 
-A dedicated `laptop-backup` user owns `datastore/backups/laptop` (mode 700). It has no shell (`nologin`), no password, and its only SSH key carries the `restrict` option. TrueNAS's SFTP server runs inside sshd (`internal-sftp`), so file transfer works while shell login is refused. See [backups/README.md](../backups/README.md).
+A dedicated `laptop-backup` user owns `datastore/backups/laptop` (mode 700). It has no shell (`nologin`), no password, and its only SSH key carries the `restrict` option. TrueNAS's SFTP server runs inside sshd (`internal-sftp`), so file transfer works while shell login is refused. The desktop's Linux install has an identical, separate account: `home-pc-backup` owns `datastore/backups/home-pc`. Separate accounts and keys mean neither machine can read or delete the other's backups. See [backups/README.md](../backups/README.md).
 
 ## Security Considerations
 

@@ -40,13 +40,14 @@ The storage pool uses ZFS for data integrity, snapshots, and efficient storage m
 | `NAS/nas` | 2TB zvol, block storage for a Windows PC | — | iSCSI |
 | `backups/proxmox` | Proxmox guest backups + host config archives | 1M | NFS → Proxmox host only |
 | `backups/laptop` | Encrypted restic repository for a Linux laptop | 1M | SFTP (dedicated, restricted user) |
+| `backups/home-pc` | Encrypted restic repository for the desktop's Linux install | 1M | SFTP (dedicated, restricted user) |
 
 ## Data Protection
 
 | What | How |
 |---|---|
 | Disk failure | RAIDZ1 (survives one disk) + monthly scrub + scheduled SMART tests (weekly short, monthly long) |
-| Accidental deletion | Snapshot tasks: `isaac` daily (4 weeks), `NAS` weekly recursive (4 weeks), `backups/laptop` daily (4 weeks) |
+| Accidental deletion | Snapshot tasks: `isaac` daily (4 weeks), `NAS` weekly recursive (4 weeks), `backups/laptop` + `backups/home-pc` daily (4 weeks) |
 | Failures go unnoticed | Email alerts (warning and above) via AWS SES — see [monitoring](../monitoring/README.md) |
 | VM / config loss | TrueNAS VM backed up weekly by Proxmox to the host's NVMe and uploaded to S3; config exported weekly |
 | Site loss | Encrypted off-site copies in AWS S3 Glacier Deep Archive (Cloud Sync + zvol streams) — see [backups/offsite](../backups/offsite/README.md) |
@@ -57,7 +58,7 @@ See [backups/README.md](../backups/README.md) for the full backup design.
 
 - SSH: key-only login, weak ciphers (AES128-CBC, NONE) disabled, host keys regenerated
 - NFS exports are limited to the single Proxmox host IP, with all access mapped to one non-root user (except the backup share, which needs root)
-- The laptop backup account has no shell, no password and a `restrict`-ed SSH key (SFTP only)
+- The laptop and desktop backup accounts each have no shell, no password and a `restrict`-ed SSH key (SFTP only, one directory each)
 
 ## Key Design Decisions
 

@@ -84,6 +84,7 @@ datastore/
 +-- backups/
     +-- proxmox/     # vzdump guest backups + host config archives       NFS -> Proxmox host
     +-- laptop/      # restic repository (encrypted)                     SFTP
+    +-- home-pc/     # restic repository (encrypted), desktop Linux      SFTP
 ```
 
 ## Dataset Properties
@@ -157,6 +158,7 @@ Snapshots protect against accidental deletion, ransomware-style overwrites from 
 |datastore/NAS|Yes|Weekly, Sunday 04:00|4 weeks|auto-%Y-%m-%d_%H-%M|iSCSI zvol for the Windows PC|
 |datastore/isaac|No|Daily 00:00|4 weeks|auto-%Y-%m-%d_%H-%M|Personal files + Obsidian vault|
 |datastore/backups/laptop|No|Daily 04:30|4 weeks|auto-%Y-%m-%d_%H-%M|Protects the restic repo even if the laptop is compromised|
+|datastore/backups/home-pc|No|Daily 04:45 (skips empty)|4 weeks|auto-%Y-%m-%d_%H-%M|Same protection for the desktop's restic repo|
 
 `datastore/data` is not snapshotted: media can be re-acquired, and snapshots would pin deleted media on disk.
 
@@ -214,7 +216,7 @@ midclt call pool.snapshottask.query | jq '.[] | {dataset, enabled, state}'
 ### Notes
 
 - Recursive snapshots on datastore/NAS include the `/nas` subdirectory
-- `datastore/isaac`, `datastore/photos` (00:15, skips empty) and `datastore/backups/laptop` use non-recursive daily snapshots
+- `datastore/isaac`, `datastore/photos` (00:15, skips empty) `datastore/backups/laptop` and `datastore/backups/home-pc` (04:45, skips empty) use non-recursive daily snapshots
 - System datasets (.system) managed automatically by TrueNAS
 - Snapshots are local only; off-site copies are separate (see [backups/offsite](../backups/offsite/README.md))
 

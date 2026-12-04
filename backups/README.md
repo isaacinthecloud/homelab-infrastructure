@@ -9,8 +9,9 @@ Backups are layered so that each common failure has a recovery path that doesn't
 | Guest backups | LXC 101/102/103 + lab guests (`vzdump`, snapshot mode, zstd) | TrueNAS `datastore/backups/proxmox` (NFS) | Nightly 02:30 | 7 daily, 4 weekly, 6 monthly |
 | TrueNAS VM | VM 100 boot disk (data disks are passed through and excluded) | Proxmox host NVMe (`local`) — **not** onto TrueNAS itself | Weekly, Sunday 03:30 | Last 2 |
 | Proxmox host config | `/etc` (incl. `/etc/pve`, network, storage) + root's SSH keys | TrueNAS `backups/proxmox/host` | Weekly (cron) | Last 8 |
-| NAS data | ZFS snapshots of `isaac`, `photos`, `NAS`, `backups/laptop` | Same pool | Daily / weekly | 4 weeks |
+| NAS data | ZFS snapshots of `isaac`, `photos`, `NAS`, `backups/laptop`, `backups/home-pc` | Same pool | Daily / weekly | 4 weeks |
 | Laptop | `/` and `/home` via restic | TrueNAS `datastore/backups/laptop` (SFTP) | Daily | 7 daily, 4 weekly, 6 monthly |
+| Desktop (Linux side of a dual boot) | `/` and `/home` via restic | TrueNAS `datastore/backups/home-pc` (SFTP) | Daily | 7 daily, 4 weekly, 6 monthly |
 | TrueNAS config | Config export incl. secret seed | `backups/truenas-config/` + offline copy before upgrades | Weekly (Sun 05:00) | Last 8 |
 | **Off-site** | Encrypted copies of all of the above + the iSCSI zvol | AWS S3 Glacier Deep Archive | Daily / weekly / monthly | 180 days of history |
 
@@ -89,6 +90,23 @@ Paths in the repository are under `/.laptop-backup-snap/{root,home}/`.
 ### Lessons Learned
 
 - A run interrupted mid-backup left a stale **exclusive lock** in the repository, and the next run's `forget` failed. The script now runs `restic unlock` (removes only stale locks) before each backup; a local `flock` already prevents overlapping runs.
+
+## Desktop Backup (dual-boot Linux)
+
+The desktop dual-boots Windows and Omarchy. The Omarchy install lives on a reused, heavily worn SSD, so nothing may exist only on that disk. Its backup is a copy of the laptop design with its own account, key, password and repository: a compromised or broken desktop can't reach the laptop's backups, and the reverse is also true.
+
+| | Laptop | Desktop |
+|---|---|---|
+| NAS account | `laptop-backup` | `home-pc-backup` (no shell, no password, no SMB, `restrict`-ed key) |
+| Dataset | `datastore/backups/laptop` | `datastore/backups/home-pc` (mode 700, 1M records, atime off) |
+| ZFS snapshots | Daily 04:30, 4 weeks | Daily 04:45, 4 weeks (skips empty) |
+| Files | [laptop/](laptop/) | [home-pc/](home-pc/): [`pc-backup`](home-pc/pc-backup), [timer](home-pc/pc-backup.timer), [service](home-pc/pc-backup.service), [notify unit](home-pc/pc-backup-notify.service), [excludes](home-pc/excludes), [env.example](home-pc/env.example) |
+| Extra excludes | — | Steam libraries and game folders (re-downloadable, very large) |
+| Start trigger | Hourly timer + NetworkManager hook on joining the home LAN | Hourly timer only (always on the wired home LAN) |
+
+The script is the laptop's with its names changed: same read-only btrfs snapshots, retention, weekly `prune` + 5% `check` and stale-lock handling. Repository paths are under `/.pc-backup-snap/{root,home}/`. Its SSH key is generated on the desktop at install time and added to the NAS account afterwards. The desktop's private key never leaves it.
+
+The NAS account, dataset and snapshot task were created on 2026-12-04. The first backup runs after the desktop is installed and its key is added.
 
 ## Known Gaps
 

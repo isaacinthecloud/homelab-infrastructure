@@ -98,7 +98,7 @@ Running these services in containers provides isolation, simplified updates, and
 | [docker](docker/README.md) | Compose stack, Traefik, media stack, Syncthing, Diun |
 | [adguard](adguard/README.md) / [tailscale](tailscale/README.md) | DNS filtering and remote access |
 | [homeassistant](homeassistant/README.md) | Home Assistant VM, IoT VLAN access, Proxmox firewall |
-| [backups](backups/README.md) | Backup layers, schedules, laptop restic scripts |
+| [backups](backups/README.md) | Backup layers, schedules, laptop + desktop restic scripts |
 | [monitoring](monitoring/README.md) | Email alerting and cost guardrails |
 | [security](security/README.md) | Threat model, hardening, secrets handling |
 | [docs/maintenance.md](docs/maintenance.md) | Update runbook and lessons learned |
