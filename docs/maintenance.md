@@ -66,6 +66,15 @@ AdGuard Home is a standalone binary in `/opt`, so apt doesn't touch it.
 - `apt modernize-sources` converted `sources.list` and the Tailscale/Docker `.list` files to deb822 `.sources` files, keeping the originals as `*.bak`. Answering `n` at its prompt gives a dry run that prints what it would write. It only carries over the `signed-by` and `trusted` options. Docker's `arch=amd64` was **silently dropped**, so it was added back as `Architectures: amd64` in `docker.sources`
 - `apt autoremove` (check first with `apt-get -s autoremove`) removed only leftovers in the Docker LXC: `libassuan0`, `libpaper1`, and `slirp4netns`/`libslirp0` (rootless Docker helpers, not used here)
 
+### Boot NVMe replacement (done December 2026)
+
+The original Crucial P3 Plus 500 GB (QLC, no DRAM) reached 255% of its rated endurance, so it was replaced with a Samsung 990 PRO 1 TB. The new drive went into the second M.2 slot and the data moved across **live with LVM** (`pvcreate` → `vgextend` → `pvmove` → `vgreduce`), then the EFI partition and GRUB were recreated on it and the old drive was removed. The thin pool `data` was then grown from 338 G to 738 G.
+
+Afterwards:
+- Check the SATA controller is still bound to `vfio-pci` (`lspci -k -s 00:17`) before starting TrueNAS
+- Check `zpool status datastore` in TrueNAS. **All three data disks must be ONLINE** (see the lessons below)
+- Take a SMART baseline of the new drive (`smartctl -a /dev/nvme0n1`) and unprotect the pre-change backups once things are stable
+
 ## 3. LXC Containers
 
 ```bash
@@ -106,4 +115,8 @@ docker compose up -d <service>
 | `pve8to9` failure: systemd-boot | Debian meta-package installed but never used (host boots with GRUB) | `apt remove systemd-boot` |
 | Microcode still old after the upgrade | `dist-upgrade` only upgrades installed packages | Install `intel-microcode` from `non-free-firmware` |
 | Debian 13 drops `/etc/sysctl.conf` | procps removes the `99-sysctl.conf` symlink | Keep sysctl settings in `/etc/sysctl.d/*.conf` |
+| `M.2_2` slot not found (2026-12-03) | On the B760-I it's on the **back** of the board | Take the board off the tray to fit a second NVMe |
+| New NVMe missing from BIOS Boot Priority | A blank drive has no boot entry until an EFI partition exists | Expected; it shows up after `grub-install` |
+| Pool `datastore` DEGRADED after the NVMe swap | One Exos SATA cable worked loose while the board was off the tray | Reseat it; the disk rejoined, a scrub found 0 errors, and `zpool clear` (needs sudo, no `midclt` method) reset its 2 leftover checksum errors. Check SMART `UDMA_CRC_Error_Count` to rule out a bad cable |
+| AdGuard (CT 101) without an IP after a full power-off | It uses DHCP and gives up if it boots before the gateway | `pct reboot 101` once the UCG is up |
 | `apt modernize-sources` dropped `arch=amd64` | It only converts `signed-by` and `trusted` options | Preview with `n` first; re-add other options by hand (`Architectures:`) |

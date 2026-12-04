@@ -45,7 +45,7 @@ The storage pool uses ZFS for data integrity, snapshots, and efficient storage m
 
 | What | How |
 |---|---|
-| Disk failure | RAIDZ1 (survives one disk) + monthly scrub + SMART monitoring |
+| Disk failure | RAIDZ1 (survives one disk) + monthly scrub + scheduled SMART tests (weekly short, monthly long) |
 | Accidental deletion | Snapshot tasks: `isaac` daily (4 weeks), `NAS` weekly recursive (4 weeks), `backups/laptop` daily (4 weeks) |
 | Failures go unnoticed | Email alerts (warning and above) via AWS SES — see [monitoring](../monitoring/README.md) |
 | VM / config loss | TrueNAS VM backed up weekly by Proxmox to the host's NVMe and uploaded to S3; config exported weekly |

@@ -66,7 +66,7 @@ boot-pool (19G)
 
 Serial numbers are intentionally omitted from this public repository.
 
-**Note:** Model ST14000NM005G is Seagate Exos X14 - 14TB Enterprise HDD (7200 RPM, 256MB cache, 12Gb/s SAS)
+**Note:** ST14000NM005G is a Seagate Exos 14 TB enterprise HDD (7200 RPM, SATA 6 Gb/s), connected to the motherboard's SATA ports (controller passed through to TrueNAS).
 
 ## Dataset Hierarchy
 
@@ -120,20 +120,22 @@ A hardlink can't cross a filesystem boundary, and every ZFS dataset is its own f
 - **Risk Window:** Extended rebuilds increase URE (Unrecoverable Read Error) risk
 
 ### Capacity Planning
-- Current usage (Nov 2026): ~3.1T used / ~22.2T available (~12% utilization)
+- Current usage (Dec 2026): ~8.5T used / ~17.8T available (~32% utilization)
 - **Warning threshold:** 80% (recommend expansion/cleanup)
 - **Critical threshold:** 90% (performance degradation)
 
 ## Pool Health Status
 
-**Last Status Check:** January 28, 2026
+**Last Status Check:** December 4, 2026
 
 ### Datastore Pool
 - **State:** ONLINE
-- **Scan:** Last scrub repaired 0B in 00:56:03 with 0 errors (Jan 25, 2026)
+- **Scan:** Last scrub repaired 0B in 05:01:45 with 0 errors (Dec 4, 2026)
 - **Read Errors:** 0
 - **Write Errors:** 0
 - **Checksum Errors:** 0
+
+**December 2026 incident:** after the Proxmox boot-NVMe swap the pool came up DEGRADED because one disk's SATA cable had worked loose. Reseating it brought the disk back. A full scrub found 0 errors; the disk kept 2 checksum errors from when it dropped out, which were cleared with `zpool clear` after SMART came back clean (no reallocated or pending sectors, `UDMA_CRC_Error_Count` 0).
 
 ### Boot Pool
 - **State:** ONLINE
@@ -229,14 +231,14 @@ midclt call pool.snapshottask.query | jq '.[] | {dataset, enabled, state}'
 ### Scrub Configuration
 
 - **Schedule:** Monthly at 00:00 (midnight)
-- **Duration:** About an hour per 2T of data
+- **Duration:** About an hour per 1.7T of data (5 h for 8.3T, Dec 2026)
 - **Automatic:** Yes - runs automatically per schedule
 - **Notification:** Configured through TrueNAS alert system
 
 ### Last Scrub Results
 
 **Datastore Pool:**
-- **Date:** November 8, 2026
+- **Date:** December 4, 2026 (5 h 2 min)
 - **Data Repaired:** 0 bytes
 - **Errors Found:** 0
 - **Status:** ✓ Healthy
@@ -254,6 +256,22 @@ midclt call pool.snapshottask.query | jq '.[] | {dataset, enabled, state}'
 - **Performance Impact:** Minimal during scrub operation
 - **Best Practice:** Scheduled during low-usage periods (midnight)
 - **Recommended:** Run at least monthly for data integrity
+- **Heat:** the disks idle at 50-54 °C and reached 58-63 °C during the December 2026 scrub, above Seagate's 60 °C limit (recommended max 40 °C). Scrubs and long SMART tests both cause this until the disks get active airflow; the planned 8-bay cage needs a fan blowing across them
+
+## SMART Tests
+
+TrueNAS runs scheduled SMART self-tests on all disks (Data Protection → S.M.A.R.T. Tests), added December 2026. Before that, the last self-test had been run about 13,500 power-on hours earlier.
+
+|Test|Schedule|Notes|
+|---|---|---|
+|Short|Wednesdays 08:00|A couple of minutes per disk|
+|Long|15th of each month, 10:00|Reads the whole disk, most of a day at 14 TB; kept away from the Sunday scrub. TrueNAS refuses two tests that could start in the same hour, hence 10:00|
+
+```bash
+midclt call smart.test.query                              # schedules
+midclt call disk.smartctl sdb '["-l","selftest"]'          # results
+midclt call disk.smartctl sdb '["-l","scttemphist"]'       # hourly temperature history
+```
 
 ### Monitoring Scrub Status
 
@@ -324,8 +342,8 @@ arc_summary.py  # If available
 ## Expansion Planning
 
 ### Current Situation
-- **Used:** ~3.1T / 25.4T usable (~12% utilization, Nov 2026)
-- **Available:** 23.3T
+- **Used:** ~8.5T / ~26.3T usable (~32% utilization, Dec 2026)
+- **Available:** 17.8T
 ### Expansion Options
 
 **Option 1: Add RAIDZ1 VDEV** (Recommended)

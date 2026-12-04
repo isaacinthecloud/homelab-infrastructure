@@ -12,7 +12,8 @@ Proxmox VE serves as the Type-1 hypervisor hosting all virtualized workloads. Th
 | Package repos | `pve-no-subscription`, Debian with `non-free-firmware` (deb822 `.sources` files). `pve-enterprise.sources` is kept with `Enabled: no` (the PVE 9 upgrade re-added it, and `apt update` got a 401 every day) |
 | CPU microcode | `intel-microcode`, loaded early at boot |
 | Hostname | pve |
-| Boot / guest storage | NVMe SSD, LVM-thin (`local-lvm`) |
+| Boot / guest storage | Samsung 990 PRO 1 TB NVMe (TLC with DRAM, 600 TBW) in slot `M.2_1`, the host's only disk. Replaced a worn Crucial P3 Plus 500 GB in December 2026 (see [maintenance](../docs/maintenance.md#boot-nvme-replacement-done-december-2026)) |
+| LVM layout (VG `pve`) | `root` 96 G · `swap` 8 G · thin pool `data` 738 G (`local-lvm`) · ~82 G left unallocated in the VG |
 | Physical NIC | enp4s0 (name pinned by MAC, see [Network Bridges](network-bridges.md)) |
 | Bridge Mode | VLAN-aware |
 | Primary Bridge | vmbr0 |
