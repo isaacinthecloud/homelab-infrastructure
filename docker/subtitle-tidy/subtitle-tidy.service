@@ -1,0 +1,10 @@
+[Unit]
+Description=Give embedded subtitle tracks consistent names (files no longer seeding)
+After=network-online.target remote-fs.target
+RequiresMountsFor=/data
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flock /run/subtitle-tidy.lock /usr/bin/python3 /root/docker/subtitle-tidy/tidy.py
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,8 @@
+[Unit]
+Description=Tidy subtitle track names for newly imported files
+RequiresMountsFor=/data
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flock /run/subtitle-tidy.lock /root/docker/subtitle-tidy/drain-queue.sh
+Nice=10
+IOSchedulingClass=idle

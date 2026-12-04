@@ -1,0 +1,11 @@
+[Unit]
+Description=Nightly search for missing Radarr and Sonarr items
+
+[Timer]
+OnCalendar=*-*-* 03:30
+RandomizedDelaySec=15min
+# No catch-up run after boot: the VPN and indexers may not be ready yet.
+Persistent=false
+
+[Install]
+WantedBy=timers.target

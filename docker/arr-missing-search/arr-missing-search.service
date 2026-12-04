@@ -1,0 +1,10 @@
+[Unit]
+Description=Search for a few missing Radarr and Sonarr items
+After=network-online.target remote-fs.target docker.service
+RequiresMountsFor=/data /mnt/truenas/Config
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/flock -n /run/arr-missing-search.lock /usr/bin/python3 /root/docker/arr-missing-search/search.py --run
+TimeoutStartSec=45min
+Nice=10

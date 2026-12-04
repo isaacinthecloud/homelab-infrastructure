@@ -85,6 +85,13 @@ Lidarr's **Best Available** accepts High Quality Lossy (MP3 V0/320, AAC-320, ...
 
 Language profile **English+Spanish** (en, es, es-419) is the default for movies and series. Sources need no accounts: embedded subtitles (already inside the file), Gestdown (TV), YIFY Subtitles (movies), Subtitulamos.tv and Subtis (Spanish). Podnapisi is gone from current Bazarr and TVsubtitles is forced off. OpenSubtitles.com is the best single source but needs a free account.
 
+## Helper Jobs
+
+Two scripts run on the LXC next to the stack (systemd, not Docker):
+
+- [subtitle-tidy](../subtitle-tidy/README.md): consistent subtitle names, foreign-dub audio removed, on import and daily
+- [arr-missing-search](../arr-missing-search/README.md): searches a few missing movies/episodes every night, because Radarr and Sonarr never retry a search on their own
+
 ## Seeding (qBittorrent)
 
 | Setting | Value |

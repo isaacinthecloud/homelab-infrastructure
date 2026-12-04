@@ -1,0 +1,7 @@
+[Unit]
+Description=Watch the subtitle-tidy import queue
+[Path]
+PathExistsGlob=/data/.subtitle-tidy-queue/*.path
+Unit=subtitle-tidy-queue.service
+[Install]
+WantedBy=multi-user.target
