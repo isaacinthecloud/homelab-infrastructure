@@ -139,6 +139,16 @@ Chaptarr passes the script's environment with **lowercase** names (`chaptarr_eve
 
 `NETWORK_SHARE_MODE=true` because the library is on NFS (polling instead of inotify, no WAL, no chown). This script is a workaround: Chaptarr 0.9.1000 copies imports into a "Calibre library" root folder without going through Calibre ([#205](https://github.com/Chaptarr/chaptarr/issues/205), fix in [#314](https://github.com/Chaptarr/chaptarr/pull/314)); switch to that once released. Until then CWA doesn't hear about deletes or replacements in Chaptarr; remove those books in CWA by hand.
 
+## Moonfin (Jellyfin client + Moonbase plugin)
+
+[Moonfin](https://github.com/Moonfin-Client) is a Jellyfin client (Roku, Xbox, Android TV, desktop, web) with Seerr built in. Its server plugin, **Moonbase**, runs inside Jellyfin:
+
+- Plugin repository `https://raw.githubusercontent.com/Moonfin-Client/Plugin/refs/heads/master/manifest.json` (named "Moonbase" in Dashboard > Plugins > Repositories). Its manifest says targetAbi 10.10; it runs on Jellyfin 12.x.
+- Serves the Moonfin web app at `https://media.<domain>/Moonfin/Web/` and the theme editor at `/Moonfin/Web/theme/`. Traefik already forwards all of `media.` to Jellyfin, so no extra routes are needed.
+- Seerr: Integrations tab, Seerr URL `http://seerr:5055` (same traefik-net). Users sign in to Seerr from the app with their Jellyfin account (they must be imported in Seerr). On first sign-in the plugin registers a webhook in Seerr pointing at `https://media.<domain>/Moonfin/Seerr/Webhook`.
+- Adds nightly tasks between 03:00 and 05:00 (Smart Search Index ships disabled) and a "Moonfin Recommends" similar-items provider ahead of the stock ones, so "More like this" changes in every client.
+- Ignorable log warnings: "File Transformation plugin not found" (only needed for a Moonfin button in the stock web header) and "IMDb GraphQL returned status code 403" (IMDb list rows only).
+
 ## Hardware Transcoding
 
 The Proxmox host's Intel iGPU render node is passed into LXC 103 and then into Jellyfin (`/dev/dri`). Jellyfin uses Intel Quick Sync (QSV) for decode and HEVC encode with VPP tone mapping; an HEVC transcode uses ~20% of one CPU core.

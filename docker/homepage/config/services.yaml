@@ -122,6 +122,11 @@
           url: http://seerr:5055
           key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
 
+    - Moonfin:
+        icon: moonfin.png
+        href: https://media.{{HOMEPAGE_VAR_DOMAIN}}/Moonfin/Web/
+        description: Jellyfin client + Seerr (Moonbase plugin)
+
     - Immich:
         icon: immich.svg
         href: https://photos.lab.{{HOMEPAGE_VAR_DOMAIN}}
