@@ -117,6 +117,9 @@ def subtitle_edits(info):
         if new is None:
             continue
         args = []
+        if p.get("_unforce"):  # see unforce_misflagged(); old name in the file may still say Forced
+            old = old + " [flagged forced]"
+            args += ["--set", "flag-forced=0"]
         if new != old:
             args += ["--set", f"name={new}"]
         if lang != (p.get("language") or ""):
@@ -244,8 +247,38 @@ def mkvinfo_has_dv(path):
     return "Dolby Vision configuration" in r.stdout or "dvcC" in r.stdout or "dvvC" in r.stdout
 
 
+def unforce_misflagged(info):
+    """Some releases flag a FULL subtitle track as forced (seen 2026-12-06 on a Crunchyroll anime
+    rip: the only English track was 'forced' with 318 events, same as every other language), so
+    players treat it as signs-only. A forced text track with at least 60% of the events of the
+    median non-forced text track is treated as full: its forced flag is cleared and a '(Forced)'
+    in its name dropped. Marked with _unforce so the edit/remux paths write the change."""
+    def frames(t):
+        try:
+            return int(t["properties"].get("tag_number_of_frames") or 0)
+        except ValueError:
+            return 0
+    subs = [t for t in info.get("tracks", []) if t.get("type") == "subtitles"
+            and t["properties"].get("text_subtitles")]
+    ref = sorted(frames(t) for t in subs if not t["properties"].get("forced_track")
+                 and not re.search(r"sign|song|forced", t["properties"].get("track_name") or "", re.I)
+                 and frames(t) > 0)
+    if not ref:
+        return info
+    median = ref[len(ref) // 2]
+    for t in subs:
+        p = t["properties"]
+        if p.get("forced_track") and median >= 100 and frames(t) >= 0.6 * median \
+                and not re.search(r"sign|song", p.get("track_name") or "", re.I):
+            p["forced_track"] = False
+            p["track_name"] = re.sub(r"\s*\(\s*forced\s*\)|\s*\bforced\b", "", p.get("track_name") or "", flags=re.I).strip()
+            p["_unforce"] = True
+    return info
+
+
 def identify(path):
-    return json.loads(subprocess.run(["mkvmerge", "-J", path], capture_output=True, text=True, check=True).stdout)
+    info = json.loads(subprocess.run(["mkvmerge", "-J", path], capture_output=True, text=True, check=True).stdout)
+    return unforce_misflagged(info)
 
 
 def remux(src, info, plan, dest):
@@ -268,6 +301,8 @@ def remux(src, info, plan, dest):
                     cmd += ["--language", f"{tid}:{v.split('=', 1)[1]}"]
                 elif v == "flag-hearing-impaired=1":
                     cmd += ["--hearing-impaired-flag", f"{tid}:1"]
+                elif v == "flag-forced=0":
+                    cmd += ["--forced-display-flag", f"{tid}:0"]
     order = [t["id"] for t in video] + audio_ids + sub_ids
     cmd += ["--track-order", ",".join(f"0:{i}" for i in order), src]
     r = subprocess.run(cmd, capture_output=True, text=True)
