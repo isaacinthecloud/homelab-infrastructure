@@ -1,0 +1,13 @@
+/* Stat boxes ("blocks") inside a card sit in one flex row that never wraps,
+   so with 4 columns long values (IPs, sizes) were cut off. Let them wrap onto
+   a second line and break long values instead of clipping them. */
+.service-container {
+  flex-wrap: wrap;
+}
+.service-block {
+  min-width: 6rem;
+}
+.service-block-value,
+.service-block-label {
+  overflow-wrap: anywhere;
+}

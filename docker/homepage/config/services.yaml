@@ -126,6 +126,37 @@
         icon: /icons/moonfin.png
         href: https://media.{{HOMEPAGE_VAR_DOMAIN}}/Moonfin/Web/
         description: Jellyfin client + Seerr (Moonbase plugin)
+        widgets:
+          # Moonbase plugin status (needs the Jellyfin key; admin endpoints)
+          - type: customapi
+            url: http://jellyfin:8096/Moonfin/Ping
+            headers:
+              Authorization: MediaBrowser Token="{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+            mappings:
+              - field: version
+                label: Plugin
+              - field: seerrEnabled
+                label: Seerr
+                remap:
+                  - value: true
+                    to: Linked
+                  - any: true
+                    to: "Off"
+              - field: settingsSyncEnabled
+                label: Sync
+                remap:
+                  - value: true
+                    to: "On"
+                  - any: true
+                    to: "Off"
+          # Streams Moonfin is transcoding right now
+          - type: customapi
+            url: http://jellyfin:8096/Moonfin/Transcodes/Active
+            headers:
+              Authorization: MediaBrowser Token="{{HOMEPAGE_VAR_JELLYFIN_KEY}}"
+            mappings:
+              - label: Transcoding
+                format: size
 
     - Immich:
         icon: /icons/immich.svg

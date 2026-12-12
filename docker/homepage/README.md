@@ -8,7 +8,7 @@
 | ----- | ------------------------ |
 | Infrastructure | Proxmox (VMs/LXCs, CPU, RAM), TrueNAS (load, alerts, pool usage), Portainer (containers), Traefik (routers/services) |
 | Network | UniFi (WAN, clients), AdGuard Home (queries/blocked), Tailscale (subnet router status), Gluetun (container status + stats) |
-| Media | Jellyfin (library counts, now playing), Seerr (requests), Immich (photos/videos/storage), Trailarr (status), Calibre (books/authors/series) |
+| Media | Jellyfin (library counts, now playing), Seerr (requests), Immich (photos/videos/storage), Trailarr (status), Calibre (books/authors/series), Moonfin (Moonbase plugin version, Seerr link, settings sync, active transcodes) |
 | Downloads | Sonarr, Radarr, Lidarr, Chaptarr, Prowlarr, Bazarr, qBittorrent |
 | Home | Home Assistant, Syncthing |
 
@@ -33,6 +33,9 @@ Homepage re-reads YAML on page load, so config edits only need a browser refresh
 To set or rotate a key, run [set-key.sh](set-key.sh) from `/root/docker`, e.g. `./homepage/set-key.sh TAILSCALE_KEY`. It shows the pasted value, so stray keypresses are visible. It rejects empty values and control characters, writes the line in `homepage.env`, and restarts Homepage.
 
 ## Gotchas
+
+- **Stats cut off on narrow cards.** Homepage puts a card's stat boxes in one flex row that never wraps, so with 4 columns long values were clipped. [custom.css](config/custom.css) lets them wrap (min width 6rem) and breaks long values.
+- **Moonfin** has no Homepage widget. The card uses two `customapi` widgets against the Moonbase plugin (`/Moonfin/Ping`, `/Moonfin/Transcodes/Active`) with the Jellyfin key in a `MediaBrowser Token="..."` header. `format: size` with no `field` counts the whole JSON array.
 
 - **A widget with a wrong or empty key can get Docker banned.** Home Assistant's IP ban and AdGuard's login lockout both see every request through Traefik as coming from `172.19.0.1`, the gateway of `traefik-net`. Close the dashboard while a key is missing. To lift an HA ban, remove the entry from `ip_bans.yaml` in the HA config and restart HA Core.
 - **Home Assistant**: the widget uses `/api/template`, which is admin-only, so the token's HA user must be an administrator.
