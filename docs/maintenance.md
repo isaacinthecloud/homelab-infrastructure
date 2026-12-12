@@ -97,6 +97,7 @@ docker compose up -d <service>
 
 - Keep old images until the new version has run for a while. Don't `docker image prune` right after an update, or you lose the local rollback
 - Apps with databases (*arr, Jellyfin) migrate their schema on upgrade; a true rollback may also need the config folder restored from the nightly backup
+- linuxserver.io build numbers (`-lsN`) can restart: Sonarr has both `4.0.20.3014-ls325`…`ls329` (old series) and `ls6`…`ls9` (current). Sorting tags by number picks the old build, so check the newest release on the image's GitHub page (`linuxserver/docker-<app>`) first
 
 ## Lessons Learned (November 2026 update session)
 

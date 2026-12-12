@@ -6,7 +6,7 @@
 
 - Infrastructure:
     - Proxmox:
-        icon: proxmox.svg
+        icon: /icons/proxmox.svg
         href: https://proxmox.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: pve · hypervisor
         siteMonitor: https://proxmox.lab.{{HOMEPAGE_VAR_DOMAIN}}
@@ -18,7 +18,7 @@
           node: pve
 
     - TrueNAS:
-        icon: truenas-scale.svg
+        icon: /icons/truenas-scale.svg
         href: https://truenas.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: datastore · 3x 14 TB RAIDZ1
         siteMonitor: https://truenas.lab.{{HOMEPAGE_VAR_DOMAIN}}
@@ -30,7 +30,7 @@
           enablePools: true
 
     - Portainer:
-        icon: portainer.svg
+        icon: /icons/portainer.svg
         href: https://portainer.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Container management
         server: docker
@@ -42,7 +42,7 @@
           key: "{{HOMEPAGE_VAR_PORTAINER_KEY}}"
 
     - Traefik:
-        icon: traefik.svg
+        icon: /icons/traefik.svg
         href: https://traefik.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Reverse proxy · *.lab certs
         server: docker
@@ -55,7 +55,7 @@
 
 - Network:
     - UniFi:
-        icon: unifi.svg
+        icon: /icons/unifi.svg
         href: "{{HOMEPAGE_VAR_UNIFI_URL}}"
         description: Cloud Gateway Max
         widget:
@@ -65,7 +65,7 @@
           fields: ["wan", "lan_users", "wlan_users", "uptime"]
 
     - AdGuard Home:
-        icon: adguard-home.svg
+        icon: /icons/adguard-home.svg
         href: https://adguard.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: DNS filtering
         siteMonitor: https://adguard.lab.{{HOMEPAGE_VAR_DOMAIN}}
@@ -76,7 +76,7 @@
           password: "{{HOMEPAGE_VAR_ADGUARD_PASSWORD}}"
 
     - Tailscale:
-        icon: tailscale.svg
+        icon: /icons/tailscale.svg
         href: https://login.tailscale.com/admin/machines
         description: Subnet router · remote access
         widget:
@@ -85,7 +85,7 @@
           key: "{{HOMEPAGE_VAR_TAILSCALE_KEY}}"   # API tokens expire (max 90 days)
 
     - Gluetun:
-        icon: gluetun.svg
+        icon: /icons/gluetun.svg
         description: NordVPN tunnel for the download stack
         server: docker
         container: gluetun
@@ -98,7 +98,7 @@
 
 - Media:
     - Jellyfin:
-        icon: jellyfin.svg
+        icon: /icons/jellyfin.svg
         href: https://media.{{HOMEPAGE_VAR_DOMAIN}}
         description: Movies & shows
         server: docker
@@ -112,7 +112,7 @@
           enableNowPlaying: true
 
     - Seerr:
-        icon: seerr.svg
+        icon: /icons/seerr.svg
         href: https://seerr.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Requests
         server: docker
@@ -123,12 +123,12 @@
           key: "{{HOMEPAGE_VAR_SEERR_KEY}}"
 
     - Moonfin:
-        icon: moonfin.png
+        icon: /icons/moonfin.png
         href: https://media.{{HOMEPAGE_VAR_DOMAIN}}/Moonfin/Web/
         description: Jellyfin client + Seerr (Moonbase plugin)
 
     - Immich:
-        icon: immich.svg
+        icon: /icons/immich.svg
         href: https://photos.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Photos
         server: docker
@@ -140,7 +140,7 @@
           version: 2
 
     - Calibre:
-        icon: calibre-web.svg
+        icon: /icons/calibre-web.svg
         href: https://calibre.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Ebook library (PDF)
         server: docker
@@ -152,7 +152,7 @@
           password: "{{HOMEPAGE_VAR_CALIBRE_PASS}}"
 
     - Trailarr:
-        icon: trailarr.png
+        icon: /icons/trailarr.png
         href: https://trailarr.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Local trailers
         server: docker
@@ -160,7 +160,7 @@
 
 - Downloads:
     - Sonarr:
-        icon: sonarr.svg
+        icon: /icons/sonarr.svg
         href: https://sonarr.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Shows
         server: docker
@@ -171,7 +171,7 @@
           key: "{{HOMEPAGE_VAR_SONARR_KEY}}"
 
     - Radarr:
-        icon: radarr.svg
+        icon: /icons/radarr.svg
         href: https://radarr.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Movies
         server: docker
@@ -182,7 +182,7 @@
           key: "{{HOMEPAGE_VAR_RADARR_KEY}}"
 
     - Lidarr:
-        icon: lidarr.svg
+        icon: /icons/lidarr.svg
         href: https://lidarr.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Music
         server: docker
@@ -193,7 +193,7 @@
           key: "{{HOMEPAGE_VAR_LIDARR_KEY}}"
 
     - Chaptarr:
-        icon: chaptarr.svg
+        icon: /icons/chaptarr.svg
         href: https://chaptarr.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Ebooks & audiobooks
         server: docker
@@ -204,7 +204,7 @@
           key: "{{HOMEPAGE_VAR_CHAPTARR_KEY}}"
 
     - Prowlarr:
-        icon: prowlarr.svg
+        icon: /icons/prowlarr.svg
         href: https://prowlarr.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Indexers
         server: docker
@@ -215,7 +215,7 @@
           key: "{{HOMEPAGE_VAR_PROWLARR_KEY}}"
 
     - Bazarr:
-        icon: bazarr.svg
+        icon: /icons/bazarr.svg
         href: https://bazarr.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Subtitles
         server: docker
@@ -226,7 +226,7 @@
           key: "{{HOMEPAGE_VAR_BAZARR_KEY}}"
 
     - qBittorrent:
-        icon: qbittorrent.svg
+        icon: /icons/qbittorrent.svg
         href: https://qbt.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Torrents (via VPN)
         server: docker
@@ -238,7 +238,7 @@
 
 - Home:
     - Home Assistant:
-        icon: home-assistant.svg
+        icon: /icons/home-assistant.svg
         href: https://ha.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: HAOS VM
         siteMonitor: https://ha.lab.{{HOMEPAGE_VAR_DOMAIN}}
@@ -248,7 +248,7 @@
           key: "{{HOMEPAGE_VAR_HA_TOKEN}}"
 
     - Syncthing:
-        icon: syncthing.svg
+        icon: /icons/syncthing.svg
         href: https://syncthing.lab.{{HOMEPAGE_VAR_DOMAIN}}
         description: Obsidian vault sync
         server: docker

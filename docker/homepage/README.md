@@ -22,6 +22,7 @@
 ## Files
 
 - `config/` is mounted at `/root/docker/homepage/config` on CT 103.
+- `icons/` (on CT 103 only, not in the repo) is mounted read-only at `/app/public/icons`. Every card and bookmark uses a local icon (`icon: /icons/jellyfin.svg`), so the browser never loads logos from `cdn.jsdelivr.net`. On 2026-12-12 jsDelivr's DNS returned NXDOMAIN for that host and every logo went blank. [fetch-icons.sh](fetch-icons.sh) downloads any icon the config names that isn't there yet, from the [dashboard-icons](https://github.com/homarr-labs/dashboard-icons) repo on GitHub. After adding a card, run `./homepage/fetch-icons.sh` from `/root/docker`.
 - The services are in [docker-compose.yaml](../docker-compose.yaml) (`homepage`, `homepage-socket-proxy`, network `homepage-net`).
 - Diun watches `ghcr.io/gethomepage/homepage` (`^v2\.\d+\.\d+$`) and `lscr.io/linuxserver/socket-proxy` (`^\d+\.\d+\.\d+-r\d+-ls\d+$`).
 

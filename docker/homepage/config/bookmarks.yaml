@@ -1,14 +1,14 @@
 ---
 - Admin:
     - Homelab repo:
-        - icon: github.svg
+        - icon: /icons/github.svg
           href: https://github.com/isaacinthecloud/homelab-infrastructure
     - UniFi Site Manager:
-        - icon: unifi.svg
+        - icon: /icons/unifi.svg
           href: https://unifi.ui.com
     - Tailscale admin:
-        - icon: tailscale.svg
+        - icon: /icons/tailscale.svg
           href: https://login.tailscale.com/admin/machines
     - AWS console:
-        - icon: aws.svg
+        - icon: /icons/aws.svg
           href: https://console.aws.amazon.com

@@ -29,7 +29,7 @@ services:
   # TRAEFIK - Reverse Proxy with SSL
   # ===========================================
   traefik:
-    image: traefik:v3.7.20
+    image: traefik:v3.8.2
     container_name: traefik
     restart: unless-stopped
     security_opt:
@@ -66,7 +66,7 @@ services:
   # PORTAINER - Container Management
   # ===========================================
   portainer:
-    image: portainer/portainer-ce:2.45.4
+    image: portainer/portainer-ce:2.45.5
     container_name: portainer
     restart: unless-stopped
     security_opt:
@@ -156,7 +156,7 @@ services:
   # RADARR - Movie Management
   # ===========================================
   radarr:
-    image: lscr.io/linuxserver/radarr:7.0.3.10918-ls328
+    image: lscr.io/linuxserver/radarr:7.0.3.10918-ls330
     container_name: radarr
     network_mode: "service:gluetun"
     environment:
@@ -175,7 +175,7 @@ services:
   # SONARR - TV Show Management
   # ===========================================
   sonarr:
-    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls6
+    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls9
     container_name: sonarr
     network_mode: "service:gluetun"
     environment:
@@ -194,7 +194,7 @@ services:
   # PROWLARR - Indexer Manager
   # ===========================================
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:3.0.2.5780-ls169
+    image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls172
     container_name: prowlarr
     network_mode: "service:gluetun"
     environment:
@@ -212,7 +212,7 @@ services:
   # BAZARR - Subtitle Management
   # ===========================================
   bazarr:
-    image: lscr.io/linuxserver/bazarr:v1.6.2-ls373
+    image: lscr.io/linuxserver/bazarr:v1.6.2-ls376
     container_name: bazarr
     network_mode: "service:gluetun"
     environment:
@@ -233,7 +233,7 @@ services:
   # LIDARR - Music Management
   # ===========================================
   lidarr:
-    image: lscr.io/linuxserver/lidarr:3.1.6.5079-ls49
+    image: lscr.io/linuxserver/lidarr:3.1.6.5079-ls52
     container_name: lidarr
     network_mode: "service:gluetun"
     environment:
@@ -252,7 +252,7 @@ services:
   # CHAPTARR - Ebook + Audiobook Management (Readarr fork, beta)
   # ===========================================
   chaptarr:
-    image: chaptarr/chaptarr:0.9.1000
+    image: chaptarr/chaptarr:0.9.1001
     container_name: chaptarr
     network_mode: "service:gluetun"
     environment:
@@ -272,7 +272,7 @@ services:
   # QBITTORRENT - Torrent Client
   # ===========================================
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:5.3.0_v2.1.3-ls489
+    image: lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls492
     container_name: qbittorrent
     network_mode: "service:gluetun"
     environment:
@@ -308,7 +308,7 @@ services:
   # SYNCTHING - Obsidian vault sync (NOT via VPN; reached over LAN/Tailscale)
   # ===========================================
   syncthing:
-    image: lscr.io/linuxserver/syncthing:v2.1.7-ls238
+    image: lscr.io/linuxserver/syncthing:v2.2.0-ls240
     container_name: syncthing
     hostname: homelab-syncthing
     networks:
@@ -335,7 +335,7 @@ services:
   # JELLYFIN - Media Server (Family Access)
   # ===========================================
   jellyfin:
-    image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls60
+    image: lscr.io/linuxserver/jellyfin:12.4ubu2604-ls63
     container_name: jellyfin
     devices:
       - /dev/dri:/dev/dri
@@ -350,6 +350,14 @@ services:
     volumes:
       - /mnt/truenas/Config/jellyfin:/config
       - /data/media:/data/media:ro
+      # Temporary video: TrueNAS dataset with a 50G quota (CT 103 mp3), not the rootfs
+      - type: bind
+        source: /transcodes/jellyfin
+        target: /config/cache/transcodes
+        bind:
+          create_host_path: false  # fail instead of writing to the rootfs if the share is missing
+    ulimits:
+      core: 0  # no crash dumps in the container layer
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
@@ -406,7 +414,7 @@ services:
   # TRAILARR - Trailers for Radarr/Sonarr (NOT via VPN; YouTube blocks VPN IPs)
   # ===========================================
   trailarr:
-    image: nandyalu/trailarr:0.14.2
+    image: nandyalu/trailarr:0.15.0
     container_name: trailarr
     networks:
       - traefik-net
@@ -539,7 +547,7 @@ services:
   # HOMEPAGE - Dashboard at home.lab (read-only Docker API via socket proxy)
   # ===========================================
   homepage:
-    image: ghcr.io/gethomepage/homepage:v2.8.0
+    image: ghcr.io/gethomepage/homepage:v2.10.0
     container_name: homepage
     restart: unless-stopped
     security_opt:
@@ -555,6 +563,7 @@ services:
       - HOMEPAGE_VAR_DOMAIN=${DOMAIN}
     volumes:
       - /root/docker/homepage/config:/app/config
+      - /root/docker/homepage/icons:/app/public/icons:ro   # logos stored locally, see homepage/README.md
     depends_on:
       - homepage-socket-proxy
     labels:
@@ -566,7 +575,7 @@ services:
       - "traefik.http.services.homepage.loadbalancer.server.port=3000"
 
   homepage-socket-proxy:
-    image: lscr.io/linuxserver/socket-proxy:3.4.8-r0-ls107
+    image: lscr.io/linuxserver/socket-proxy:3.4.9-r0-ls109
     container_name: homepage-socket-proxy
     restart: unless-stopped
     read_only: true

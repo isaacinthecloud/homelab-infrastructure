@@ -137,7 +137,7 @@ Chaptarr passes the script's environment with **lowercase** names (`chaptarr_eve
 
 **Books only sold as part of a collection:** Chaptarr searches with its own title for the entry, so a series collection named differently is never found. Grab the collection in Prowlarr (it sends to qBittorrent under category `prowlarr`), then use Chaptarr's Manual Import with mode **Copy** (hardlinks, keeps seeding) and map each EPUB to its book. Check the matches: in the Hyperion Cantos collection, Rise of Endymion was matched to Endymion.
 
-`NETWORK_SHARE_MODE=true` because the library is on NFS (polling instead of inotify, no WAL, no chown). This script is a workaround: Chaptarr 0.9.1000 copies imports into a "Calibre library" root folder without going through Calibre ([#205](https://github.com/Chaptarr/chaptarr/issues/205), fix in [#314](https://github.com/Chaptarr/chaptarr/pull/314)); switch to that once released. Until then CWA doesn't hear about deletes or replacements in Chaptarr; remove those books in CWA by hand.
+`NETWORK_SHARE_MODE=true` because the library is on NFS (polling instead of inotify, no WAL, no chown). This script is a workaround: Chaptarr (still in 0.9.1001) copies imports into a "Calibre library" root folder without going through Calibre ([#205](https://github.com/Chaptarr/chaptarr/issues/205), fix in [#314](https://github.com/Chaptarr/chaptarr/pull/314)); switch to that once released. Until then CWA doesn't hear about deletes or replacements in Chaptarr; remove those books in CWA by hand.
 
 ## Moonfin (Jellyfin client + Moonbase plugin)
 

@@ -3,7 +3,7 @@
 # 4 columns, equal card heights.
 
 title: Homelab
-favicon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/svg/proxmox.svg
+favicon: /icons/proxmox.svg
 
 background:
   image: https://cdnb.artstation.com/p/assets/images/images/006/897/659/large/mikael-gustafsson-wallpaper-mikael-gustafsson.jpg
