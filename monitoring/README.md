@@ -36,6 +36,7 @@ Test messages arrived in the inbox (not junk) with SPF, DKIM and DMARC all passi
 | TrueNAS | Alerts at **Warning** and above: pool degraded, disk faulted, SMART errors, scrub problems, temperature | System → Alert Settings → E-Mail |
 | Proxmox | **Warning / Error** notifications (failed backup jobs, etc.) and forwarded root mail (cron output, severity `unknown`) | SMTP target `ses-homelab` + matcher; the built-in Gmail matcher is disabled |
 | Diun | New container image versions, weekly | [docker/diun](../docker/diun/README.md) |
+| pve boot NVMe | Wear/write-rate anomalies, health flags, overheating; monthly summary | [nvme-wear](nvme-wear/README.md) |
 | Laptop backup | Desktop notification on failure | [backups](../backups/README.md) |
 | Desktop backup (Linux side) | Desktop notification on failure | [backups](../backups/README.md) |
 

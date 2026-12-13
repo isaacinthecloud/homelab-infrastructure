@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Daily NVMe wear/health check for the Proxmox host's boot drive.
+
+smartd only mails when the drive sets a critical-warning bit, which is far
+too late for wear (the previous drive reached 255% "Percentage Used" unnoticed).
+This keeps a daily history and mails root (-> proxmox-mail-forward -> SES) when:
+  * any critical-warning bit, a spare drop, new media errors or error-log entries
+  * more than DAILY_GB written since the last run (normalised to 24 h)
+  * the 30-day write rate would exhaust the rated TBW in under MIN_YEARS
+  * "Percentage Used" goes up (each step = ~1% of rated endurance)
+  * time above the critical temperature goes up
+and sends a short summary on the 1st of each month, so silence means "fine".
+Each mail lists which VM/CT volumes wrote the most since the previous run.
+
+Usage: nvme-wear-check [--dry-run] [--test-mail]
+"""
+import csv, datetime, json, os, subprocess, sys, time
+
+DEV = "/dev/nvme0"
+BLOCK = "nvme0n1"
+RATED_TBW = 600          # Samsung 990 PRO 1TB
+DAILY_GB = 100           # normal is ~30 GB/day (Dec 2026)
+MIN_YEARS = 5
+STATE = "/var/lib/nvme-wear"
+HISTORY = f"{STATE}/history.csv"
+DMSNAP = f"{STATE}/dm-snapshot.json"
+FIELDS = ["ts", "poh", "written_units", "pct_used", "spare", "media_errors",
+          "err_log", "crit_warning", "temp", "temp2", "warn_temp_min", "crit_temp_min"]
+UNIT = 512_000           # bytes per NVMe data unit
+
+DRY = "--dry-run" in sys.argv
+
+
+def smart():
+    out = subprocess.run(["smartctl", "-j", "-a", DEV], capture_output=True, text=True).stdout
+    d = json.loads(out)
+    h = d["nvme_smart_health_information_log"]
+    sensors = h.get("temperature_sensors", [])
+    return {
+        "ts": int(time.time()), "poh": h["power_on_hours"],
+        "written_units": h["data_units_written"], "pct_used": h["percentage_used"],
+        "spare": h["available_spare"], "media_errors": h["media_errors"],
+        "err_log": h["num_err_log_entries"], "crit_warning": h["critical_warning"],
+        "temp": h["temperature"], "temp2": sensors[1] if len(sensors) > 1 else "",
+        "warn_temp_min": h.get("warning_temp_time", 0),
+        "crit_temp_min": h.get("critical_comp_time", 0),
+    }, d.get("model_name", "?"), d.get("serial_number", "?")
+
+
+def history():
+    if not os.path.exists(HISTORY):
+        return []
+    with open(HISTORY) as f:
+        return [{k: int(v) if v.lstrip("-").isdigit() else v for k, v in r.items()}
+                for r in csv.DictReader(f)]
+
+
+def gb(units):
+    return units * UNIT / 1e9
+
+
+def dm_writes():
+    """Sectors written per device-mapper volume since boot, keyed by friendly name."""
+    res = {}
+    for dm in os.listdir("/sys/block"):
+        if not dm.startswith("dm-"):
+            continue
+        try:
+            name = open(f"/sys/block/{dm}/dm/name").read().strip()
+            sectors = int(open(f"/sys/block/{dm}/stat").read().split()[6])
+        except OSError:
+            continue
+        if name.startswith("pve-data") :   # thin-pool internals double-count
+            continue
+        res[name.replace("pve-", "", 1).replace("--", "-")] = sectors
+    return res
+
+
+def top_writers():
+    boot = open("/proc/sys/kernel/random/boot_id").read().strip()
+    now = dm_writes()
+    prev = {}
+    if os.path.exists(DMSNAP):
+        snap = json.load(open(DMSNAP))
+        if snap.get("boot_id") == boot:
+            prev = snap["writes"]
+    if not DRY:
+        json.dump({"boot_id": boot, "writes": now}, open(DMSNAP, "w"))
+    since = "since last check" if prev else "since boot"
+    deltas = sorted(((v - prev.get(k, 0), k) for k, v in now.items()), reverse=True)
+    lines = [f"  {s * 512 / 1e9:8.1f} GB  {k}" for s, k in deltas[:6] if s > 0]
+    return f"Top writers {since}:\n" + "\n".join(lines or ["  (none)"])
+
+
+def rate_per_day(hist, cur, days):
+    """GB/day written over roughly the last `days` days (needs >= 1 day of data)."""
+    old = [r for r in hist if cur["ts"] - r["ts"] >= 86400 * min(days, 1)]
+    cand = [r for r in old if cur["ts"] - r["ts"] <= 86400 * days * 1.1] or old[:1]
+    if not cand:
+        return None
+    r = cand[0]
+    span = (cur["ts"] - r["ts"]) / 86400
+    return gb(cur["written_units"] - r["written_units"]) / span
+
+
+def mail(subject, body):
+    if DRY:
+        print(f"--- would mail: {subject}\n{body}\n")
+        return
+    subprocess.run(["mail", "-s", f"[pve] {subject}", "root"], input=body, text=True, check=True)
+
+
+def main():
+    if not DRY:
+        os.makedirs(STATE, exist_ok=True)
+    cur, model, serial = smart()
+    hist = history()
+    prev = hist[-1] if hist else None
+    problems, notes = [], []
+
+    if cur["crit_warning"]:
+        problems.append(f"Critical warning flags set: 0x{cur['crit_warning']:02x}")
+    if prev:
+        if cur["spare"] < prev["spare"]:
+            problems.append(f"Available spare dropped {prev['spare']}% -> {cur['spare']}%")
+        if cur["media_errors"] > prev["media_errors"]:
+            problems.append(f"Media/data integrity errors: {prev['media_errors']} -> {cur['media_errors']}")
+        if cur["err_log"] > prev["err_log"]:
+            problems.append(f"Error log entries: {prev['err_log']} -> {cur['err_log']}")
+        if cur["crit_temp_min"] > prev["crit_temp_min"]:
+            problems.append(f"Minutes above critical temp (85C): {prev['crit_temp_min']} -> "
+                            f"{cur['crit_temp_min']} (now {cur['temp']}C / sensor2 {cur['temp2']}C)")
+        hours = (cur["ts"] - prev["ts"]) / 3600
+        written = gb(cur["written_units"] - prev["written_units"])
+        if hours >= 6 and written / hours * 24 > DAILY_GB:
+            problems.append(f"High write volume: {written:.0f} GB in {hours:.0f} h "
+                            f"(~{written / hours * 24:.0f} GB/day, threshold {DAILY_GB})")
+        if cur["pct_used"] > prev["pct_used"]:
+            notes.append(f"Percentage Used went up: {prev['pct_used']}% -> {cur['pct_used']}%")
+
+    r30 = rate_per_day(hist, cur, 30)
+    years = None
+    if r30:
+        left_gb = RATED_TBW * 1000 - gb(cur["written_units"])
+        years = left_gb / r30 / 365
+        if years < MIN_YEARS:
+            problems.append(f"At the 30-day rate ({r30:.0f} GB/day) the rated {RATED_TBW} TBW "
+                            f"runs out in {years:.1f} years")
+
+    summary = (f"{model} {serial}\n"
+               f"Percentage used: {cur['pct_used']}%   spare: {cur['spare']}%   "
+               f"media errors: {cur['media_errors']}   error log: {cur['err_log']}\n"
+               f"Written: {gb(cur['written_units']) / 1000:.2f} TB of {RATED_TBW} TBW   "
+               f"power-on: {cur['poh']} h\n"
+               f"30-day write rate: {f'{r30:.0f} GB/day' if r30 else 'not enough history yet'}"
+               f"{f' (~{years:.0f} years to rated TBW)' if years else ''}\n"
+               f"Temp: {cur['temp']}C / sensor2 {cur['temp2']}C   "
+               f"minutes >82C: {cur['warn_temp_min']}   >85C: {cur['crit_temp_min']}\n")
+    writers = top_writers()
+
+    if "--test-mail" in sys.argv:
+        mail("NVMe wear check: test", "Test message.\n\n" + summary + "\n" + writers)
+    elif problems:
+        mail("NVMe WARNING: " + problems[0][:60],
+             "\n".join("! " + p for p in problems + notes) + "\n\n" + summary + "\n" + writers)
+    elif notes:
+        mail("NVMe wear: " + notes[0], "\n".join(notes) + "\n\n" + summary + "\n" + writers)
+    elif datetime.date.today().day == 1 and prev:
+        mail("NVMe monthly wear summary", "All checks OK.\n\n" + summary + "\n" + writers)
+    elif DRY:
+        print(summary + "\n" + writers)
+
+    if not DRY:
+        new = not os.path.exists(HISTORY)
+        with open(HISTORY, "a", newline="") as f:
+            w = csv.DictWriter(f, FIELDS)
+            if new:
+                w.writeheader()
+            w.writerow(cur)
+
+
+if __name__ == "__main__":
+    main()

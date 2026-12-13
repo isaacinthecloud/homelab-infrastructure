@@ -1,0 +1,8 @@
+[Unit]
+Description=NVMe wear and health check (mails root on anomalies)
+After=network-online.target
+
+[Service]
+Type=oneshot
+StateDirectory=nvme-wear
+ExecStart=/usr/local/sbin/nvme-wear-check
