@@ -85,6 +85,8 @@ Lidarr's **Best Available** accepts High Quality Lossy (MP3 V0/320, AAC-320, ...
 
 Language profile **English+Spanish** (en, es, es-419) is the default for movies and series. Sources need no accounts: embedded subtitles (already inside the file), Gestdown (TV), YIFY Subtitles (movies), Subtitulamos.tv and Subtis (Spanish). Podnapisi is gone from current Bazarr and TVsubtitles is forced off. OpenSubtitles.com is the best single source but needs a free account.
 
+Latin American Spanish files must be named `.es-419` (Jellyfin doesn't recognise `.es-MX`). Since Bazarr 1.6.3 this is a built-in option: `use_m49_language_tag: true` under `general:` in Bazarr's `config.yaml` (edit it with Bazarr stopped). It replaces the startup patch used before; going back to 1.6.2 or older needs that patch from the git history.
+
 ## Helper Jobs
 
 Two scripts run on the LXC next to the stack (systemd, not Docker):

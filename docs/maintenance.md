@@ -83,6 +83,36 @@ pct exec <id> -- sh -c 'apt-get update && apt-get dist-upgrade -y'
 
 Upgrading Docker inside LXC 103 restarts dockerd. Run `docker compose up -d` afterwards to cover the Gluetun start-order race.
 
+### Tailscale (LXC 102) while away from home
+
+The subnet router is the only way in remotely, so a failed update locks you out. Run the update as a detached job on the Proxmox host that rolls back unless you confirm you can still get in.
+
+1. While connected, refresh apt (its cache can be weeks old and hide new versions) and download both packages:
+
+```bash
+pct exec 102 -- sh -c 'apt-get update && apt-get install -y --download-only tailscale=<new>'
+pct exec 102 -- sh -c 'cd /var/cache/apt/archives && apt-get download tailscale=<old>'
+```
+
+2. Save this on the Proxmox host as `/root/ts-update.sh`:
+
+```bash
+#!/bin/bash
+rm -f /run/ts-ok
+pct exec 102 -- env DEBIAN_FRONTEND=noninteractive apt-get install -y tailscale=<new>
+for i in $(seq 180); do
+  [ -e /run/ts-ok ] && { echo CONFIRMED; exit 0; }
+  sleep 1
+done
+echo "NOT CONFIRMED - rolling back"
+pct exec 102 -- sh -c 'DEBIAN_FRONTEND=noninteractive dpkg --force-confold --force-downgrade -i /var/cache/apt/archives/tailscale_<old>_amd64.deb; systemctl restart tailscaled'
+```
+
+3. Start it with `systemd-run --unit=ts-update --collect bash /root/ts-update.sh`
+4. Reconnect through Tailscale, check `pct exec 102 -- tailscale version`, then run `touch /run/ts-ok` on the Proxmox host within 3 minutes to keep the new version
+
+Used for 1.104.7 → 1.106.6 in December 2026; the rollback branch wasn't needed, so it is untested.
+
 ## 4. Docker Images
 
 Images are pinned. Diun emails when a new version exists. To update:
