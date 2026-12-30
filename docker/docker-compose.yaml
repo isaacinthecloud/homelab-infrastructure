@@ -288,14 +288,17 @@ services:
         condition: service_healthy
 
   # ===========================================
-  # FLARESOLVERR - Cloudflare challenge solver for Prowlarr (via VPN)
+  # BYPARR - Cloudflare challenge solver for Prowlarr (via VPN)
+  # Replaced FlareSolverr 2026-12-29: FlareSolverr v3.5.2 could no longer solve
+  # the 1337x Cloudflare challenge. Same FlareSolverr-compatible API on :8191,
+  # so Prowlarr's "FlareSolverr" proxy (http://localhost:8191/) is unchanged.
+  # Upstream publishes only latest/main/nightly tags, so this one is not pinned.
   # ===========================================
-  flaresolverr:
-    image: ghcr.io/flaresolverr/flaresolverr:v3.5.2
-    container_name: flaresolverr
+  byparr:
+    image: ghcr.io/thephaseless/byparr:latest
+    container_name: byparr
     network_mode: "service:gluetun"
     environment:
-      - LOG_LEVEL=info
       - TZ=${TZ}
     restart: unless-stopped
     depends_on:

@@ -34,8 +34,9 @@
 - name: lscr.io/linuxserver/jellyfin:latest   # version tags don't sort; alert when :latest moves
   watch_mode: tag
   notify_on: [update]
-- name: ghcr.io/flaresolverr/flaresolverr
-  include_tags: ['^v\d+\.\d+\.\d+$']
+- name: ghcr.io/thephaseless/byparr:latest   # no version tags upstream; alert when :latest moves
+  watch_mode: tag
+  notify_on: [update]
 - name: docker.io/crazymax/diun
   include_tags: ['^4\.\d+\.\d+$']
 - name: docker.io/nandyalu/trailarr

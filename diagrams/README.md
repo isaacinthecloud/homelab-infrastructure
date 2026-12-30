@@ -149,7 +149,7 @@ flowchart TB
             chaptarr["Chaptarr :8789"]
             prowlarr["Prowlarr :9696"]
             bazarr["Bazarr :6767"]
-            flare["FlareSolverr :8191"]
+            flare["Byparr :8191"]
             qbt["qBittorrent :8080"]
         end
     end

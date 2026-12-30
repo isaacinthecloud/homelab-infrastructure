@@ -32,7 +32,7 @@ Docker runs in LXC 103 on Proxmox, hosting all containerized applications includ
 - **Chaptarr** — Ebook and audiobook management (Readarr fork, beta)
 - **Prowlarr** — Indexer management
 - **Bazarr** — Subtitle management
-- **FlareSolverr** — Solves Cloudflare challenges for Prowlarr
+- **Byparr** — Solves Cloudflare challenges for Prowlarr (FlareSolverr-compatible; replaced FlareSolverr 2026-12-29)
 - **qBittorrent** — Torrent client
 
 ### Media Server

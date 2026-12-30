@@ -15,7 +15,7 @@ The media stack consists of the ARR suite for automated media management, qBitto
 | Chaptarr     | Ebook + audiobook management (beta) | 8789 | via Gluetun |
 | Prowlarr     | Indexer management              | 9696 | via Gluetun |
 | Bazarr       | Subtitle management             | 6767 | via Gluetun |
-| FlareSolverr | Cloudflare challenge solver for Prowlarr | 8191 | via Gluetun |
+| Byparr       | Cloudflare challenge solver for Prowlarr (FlareSolverr API) | 8191 | via Gluetun |
 | qBittorrent  | Torrent client                  | 8080 | via Gluetun |
 | Jellyfin     | Media server                    | 8096 | traefik-net (no VPN) |
 | Trailarr     | Downloads trailers for Radarr/Sonarr titles | 7889 | traefik-net (no VPN) |
@@ -24,7 +24,7 @@ The media stack consists of the ARR suite for automated media management, qBitto
 
 ## Network Architecture
 
-- All ARR services, FlareSolverr and qBittorrent share Gluetun's network namespace (`network_mode: service:gluetun`)
+- All ARR services, Byparr and qBittorrent share Gluetun's network namespace (`network_mode: service:gluetun`)
 - Their web UIs are published through Traefik labels on the Gluetun container
 - Jellyfin remains on the local network to provide fast, reliable streaming to household devices
 - Trailarr also stays off the VPN (YouTube blocks most VPN exit IPs) and reaches Radarr/Sonarr at `http://gluetun:7878` / `http://gluetun:8989`; Seerr does the same and talks to Jellyfin at `http://jellyfin:8096`
@@ -99,12 +99,15 @@ Two scripts run on the LXC next to the stack (systemd, not Docker):
 | Setting | Value |
 |---|---|
 | Share limit | Ratio 1.0 **or** 7 days of seeding (10080 min), whichever comes first, then the torrent is **stopped** |
-| Queue | 15 active downloads, 60 active uploads, 75 active torrents; slow torrents don't count toward the limits |
+| Queue | 45 active downloads, 140 active uploads, 150 active torrents; slow torrents don't count toward the limits |
+| Peers | Announce to all trackers; trackers from [ngosang/trackerslist `trackers_best.txt`](https://github.com/ngosang/trackerslist) are added to every new torrent (2026-12-29) |
+| Upload slots | 100 global, 10 per torrent (were 20 / 4; uploading back gets peers to unchoke us) |
+| WebUI | "Bypass authentication for clients on localhost" is on (2026-12-29), so scripts in Gluetun's namespace can use the API without the password (e.g. `docker exec prowlarr curl http://localhost:8080/api/v2/...`). Traefik/LAN access still needs the password |
 | Excluded file names | Executables, scripts, shortcuts, installers and disk images (`*.exe`, `*.scr`, `*.lnk`, `*.bat`, `*.ps1`, `*.msi`, `*.iso`, ...) are never downloaded |
 
 Radarr and Sonarr have "Remove completed downloads" on, so they delete a torrent once qBittorrent has stopped it; the imported library file stays. The 7-day limit only counts time spent actively seeding, which is why the queue limits are generous: with the original 3 active uploads, queued torrents never aged out.
 
-NordVPN offers no port forwarding, so public swarms are slower than on an open connection.
+NordVPN offers no port forwarding, so public swarms are slower than on an open connection. Trackers often report several seeders while qBittorrent can connect to only one or none of them: when both sides are firewalled they can't reach each other. That, not a speed limit, is why older or less popular torrents stall (checked 2026-12-29: no global, alternative or per-torrent limits active, while the VPN itself downloads at ~19 MB/s). A provider with port forwarding in Gluetun (ProtonVPN, PIA, Perfect Privacy, PrivateVPN) would fix it.
 
 ## Indexers (Prowlarr, public only)
 
@@ -115,13 +118,14 @@ NordVPN offers no port forwarding, so public swarms are slower than on an open c
 | Anime Tosho | Anime | 20 | Aggregates Nyaa, Tokyo Toshokan and others |
 | Knaben | General incl. music | 25 | Meta-search over many trackers |
 | The Pirate Bay | General | 25 | Via the apibay API |
-| 1337x | General | 25 | FlareSolverr |
-| EZTV | TV | 25 | FlareSolverr |
+| 1337x | General | 25 | Needs Byparr (tag `flaresolverr`); broken 2026-12-21 to 12-29 while FlareSolverr failed the Cloudflare challenge |
+| EZTV | TV | 25 | Byparr (tag `flaresolverr`) |
+| LimeTorrents | General incl. ebooks | 25 | Added 2026-12-29 (had a book nothing else did). Apps' blank-search test fails (keywordless results are category 8000 only), so it is hand-added in Radarr and Chaptarr, see below |
 | Internet Archive | Public-domain content | 25 | |
 
-Left out on purpose: YTS (heavily compressed encodes and no custom formats to filter them), LimeTorrents / Torrent Downloads / Uindex (mostly duplicates of Knaben, more fakes). Prowlarr syncs everything to Radarr, Sonarr and Lidarr (full sync); a lower priority number wins ties.
+Left out on purpose: YTS (heavily compressed encodes and no custom formats to filter them), Torrent Downloads / Uindex (mostly duplicates of Knaben, more fakes). LimeTorrents was in this list until 2026-12-29, when it turned out to carry releases Knaben doesn't index. Prowlarr syncs everything to Radarr, Sonarr and Lidarr (full sync); a lower priority number wins ties.
 
-Chaptarr is connected as a **Readarr** application (full sync, categories 3030 Audiobook, 7020 EBook, 7030 Comics and 7050 Other), which limits it to 1337x, Knaben and The Pirate Bay. 7030 and 7050 are there for manga (Knaben files most of it under 7050). Nyaa.si isn't used for manga: its Prowlarr entry is limited to English-translated anime, and Chaptarr's built-in Nyaa indexer can't search. Chaptarr can't import CBZ/CBR yet ([#324](https://github.com/Chaptarr/chaptarr/issues/324)), only EPUB, MOBI, AZW3 and PDF, so most manga releases won't import. Chaptarr 0.9.1000 rejects The Pirate Bay because its check uses a blank search, which returns nothing in those categories ([#131](https://github.com/Chaptarr/chaptarr/issues/131)); keyword searches work. Workaround: `POST /api/v1/indexer` with all three `enable*` flags off, then `PUT /api/v1/indexer/{id}?forceSave=true` with them on, using the name `The Pirate Bay (Prowlarr)` and Prowlarr's URL for that indexer, so Prowlarr adopts it on the next sync. Repeat this if it is ever deleted. Changing its settings or the app's sync categories runs the same check again, which can pause the indexer for a minute even though Prowlarr's forced save then succeeds.
+Chaptarr is connected as a **Readarr** application (full sync, categories 3030 Audiobook, 7020 EBook, 7030 Comics and 7050 Other), which limits it to 1337x, Knaben, The Pirate Bay and LimeTorrents. 7030 and 7050 are there for manga (Knaben files most of it under 7050). Nyaa.si isn't used for manga: its Prowlarr entry is limited to English-translated anime, and Chaptarr's built-in Nyaa indexer can't search. Chaptarr can't import CBZ/CBR yet ([#324](https://github.com/Chaptarr/chaptarr/issues/324)), only EPUB, MOBI, AZW3 and PDF, so most manga releases won't import. Chaptarr 0.9.1000 rejects The Pirate Bay because its check uses a blank search, which returns nothing in those categories ([#131](https://github.com/Chaptarr/chaptarr/issues/131)); keyword searches work. Workaround: `POST /api/v1/indexer` with all three `enable*` flags off, then `PUT /api/v1/indexer/{id}?forceSave=true` with them on, using the name `The Pirate Bay (Prowlarr)` and Prowlarr's URL for that indexer, so Prowlarr adopts it on the next sync. Repeat this if it is ever deleted. LimeTorrents needs the same workaround, in Chaptarr (`LimeTorrents (Prowlarr)`, `http://localhost:9696/9/`) and also in Radarr (categories `[2000]`), whose test fails the same way; Sonarr's test passes and syncs normally. Changing its settings or the app's sync categories runs the same check again, which can pause the indexer for a minute even though Prowlarr's forced save then succeeds.
 
 Both Chaptarr root folders default to monitoring nothing (existing and new books), so adding an author doesn't download their whole catalog. Pick books one by one.
 
